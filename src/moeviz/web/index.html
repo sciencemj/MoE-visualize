@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moeviz</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>moeviz</h1>
+    <p id="modelLine" class="model-line"></p>
+    <p class="engine" role="status"><span id="engineDot" class="dot"></span><span id="engineText"></span></p>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <form id="compose" class="compose">
+        <label for="prompt">프롬프트</label>
+        <textarea id="prompt" rows="5" placeholder="모델에게 보낼 문장을 쓰세요"></textarea>
+        <div class="compose-row">
+          <label for="maxTokens">최대 생성 토큰</label>
+          <input id="maxTokens" type="number" min="1" max="4000" value="200">
+        </div>
+        <button id="go" type="submit" class="primary">생성</button>
+        <p id="composeNote" class="note" role="alert"></p>
+      </form>
+
+      <section class="runs" aria-labelledby="runsTitle">
+        <h2 id="runsTitle">저장된 실행</h2>
+        <ol id="runs"></ol>
+        <p id="runsEmpty" class="note" hidden>아직 저장된 실행이 없습니다.</p>
+      </section>
+    </aside>
+
+    <main class="main">
+      <section id="empty" class="empty">
+        <h2>아직 볼 실행이 없습니다</h2>
+        <p>왼쪽에 프롬프트를 쓰고 생성을 누르면, 토큰마다 어떤 expert를 거쳤는지 여기에 그려집니다.</p>
+      </section>
+
+      <div id="view" hidden>
+        <div class="run-head">
+          <p id="runPrompt" class="run-prompt"></p>
+          <p id="runMeta" class="run-meta"></p>
+        </div>
+
+        <div id="tokens" class="tokens" aria-label="토큰. 누르면 그 토큰으로 이동합니다."></div>
+
+        <div class="transport">
+          <button id="play" type="button" class="primary">재생</button>
+          <button id="prev" type="button" class="step" aria-label="이전 토큰" title="이전 토큰 (←)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+          </button>
+          <button id="next" type="button" class="step" aria-label="다음 토큰" title="다음 토큰 (→)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+          </button>
+          <input id="scrub" type="range" min="0" max="0" value="0" step="1" aria-label="재생 위치">
+          <p id="readout" class="readout"></p>
+          <fieldset class="speed">
+            <legend>초당 토큰</legend>
+            <label><input type="radio" name="speed" value="1"><span>1</span></label>
+            <label><input type="radio" name="speed" value="4" checked><span>4</span></label>
+            <label><input type="radio" name="speed" value="16"><span>16</span></label>
+            <label><input type="radio" name="speed" value="64"><span>64</span></label>
+          </fieldset>
+          <label class="check"><input id="showFlight" type="checkbox" checked> 지나는 토큰 표시</label>
+        </div>
+
+        <div id="gridWrap" class="grid-wrap">
+          <canvas id="grid" tabindex="0" role="img"></canvas>
+          <div id="tip" class="tip" hidden></div>
+        </div>
+
+        <div class="legend">
+          <span class="legend-scale">
+            <span id="legendRamp" class="legend-ramp"></span>
+            <span class="legend-ticks"><span>1회</span><span id="legendMid"></span><span id="legendHigh"></span></span>
+          </span>
+          <span class="legend-item"><span class="swatch never"></span>한 번도 안 쓰임</span>
+          <span class="legend-item"><span class="swatch flight"></span>지금 지나는 토큰이 고른 expert</span>
+          <span class="legend-note">크고 진할수록 자주 쓰인 expert</span>
+        </div>
+
+        <section class="summary" aria-label="사용량 요약">
+          <dl id="figures" class="figures"></dl>
+          <div class="rank">
+            <h2 id="rankTitle">가장 많이 쓰인 expert</h2>
+            <div class="rank-scroll">
+              <table aria-labelledby="rankTitle">
+                <thead>
+                  <tr><th>순위</th><th>층</th><th>expert</th><th class="num">횟수</th><th>토큰 중 비율</th></tr>
+                </thead>
+                <tbody id="rank"></tbody>
+              </table>
+            </div>
+            <button id="rankAll" type="button" class="quiet"></button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

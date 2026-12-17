@@ -1,0 +1,32 @@
+[project]
+name = "moeviz"
+version = "0.1.0"
+description = "Watch which experts a Mixture-of-Experts LLM routes each token through, live and in replay."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.162.5",
+    "mlx-lm>=0.32.2",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+moeviz = "moeviz.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/moeviz"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["model: needs the real 4-bit OLMoE weights (about 4GB, slow)"]
+addopts = "-m 'not model'"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+]
